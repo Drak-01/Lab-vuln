@@ -1,0 +1,28 @@
+# Sécurité basique
+Options -Indexes
+ServerSignature Off
+
+# Protection contre les injections de fichiers
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Bloquer certaines tentatives courantes
+    RewriteCond %{QUERY_STRING} base64_encode[^(]*\([^)]*\) [OR]
+    RewriteCond %{QUERY_STRING} (<|%3C)([^s]*s)+cript.*(>|%3E) [NC,OR]
+    RewriteCond %{QUERY_STRING} GLOBALS(=|\[|\%[0-9A-Z]{0,2}) [OR]
+    RewriteCond %{QUERY_STRING} _REQUEST(=|\[|\%[0-9A-Z]{0,2})
+    RewriteRule .* - [F]
+</IfModule>
+
+# Protéger les fichiers sensibles
+<FilesMatch "^\.(htaccess|htpasswd|ini|log|sh|bak)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Headers de sécurité
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set X-XSS-Protection "1; mode=block"
+</IfModule>
